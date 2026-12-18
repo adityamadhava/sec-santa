@@ -1,13 +1,12 @@
 {
   "name": "secret-santa",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "description": "Secret Santa draw for the team",
-  "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node local.js"
   },
   "engines": {
-    "node": ">=22.13"
+    "node": ">=20"
   }
 }

@@ -224,6 +224,7 @@ function notice(id, msg) {
 const MESSAGES = {
   401: "That name and code don't match. Check the code in your WhatsApp message and try again.",
   429: 'Too many wrong attempts for this name. Please wait 10 minutes, or ask the organiser for help.',
+  503: 'The draw is not open yet. Please tell the organiser that setup is not finished.',
 };
 const OFFLINE = 'Could not reach the server. Check your connection and try again.';
 
@@ -236,12 +237,6 @@ $('login').onsubmit = async (e) => {
     const { status, body } = await post('/api/verify', creds);
     if (status !== 200) return notice('login-error', MESSAGES[status] || OFFLINE);
     me = { name: body.name, code: creds.code };
-    if (body.drawn) {
-      // Already drew earlier: go straight to their match.
-      const again = await post('/api/draw', me);
-      if (again.status === 200) return showReveal(again.body.receiver);
-      return notice('login-error', MESSAGES[again.status] || OFFLINE);
-    }
     openPick();
   } catch {
     notice('login-error', OFFLINE);
@@ -279,7 +274,7 @@ async function pickGift(el) {
   } catch (err) {
     $('gifts').classList.remove('chosen');
     el.classList.remove('open');
-    notice('pick-error', MESSAGES[401] === err.message || MESSAGES[429] === err.message ? err.message : OFFLINE);
+    notice('pick-error', Object.values(MESSAGES).includes(err.message) ? err.message : OFFLINE);
   }
 }
 
