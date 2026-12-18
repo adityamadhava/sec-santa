@@ -15,6 +15,7 @@ Pairings and personal codes are calculated from two things: the name list in `em
 - `employees.json`: the list of names. Names must be unique.
 - `config.json`: title, organisation, logo, budget, dates and rules shown on the page.
 - `SANTA_SECRET` (environment variable, 8+ characters): keep it private. It is also the key for the organiser page.
+- `SANTA_CHAIN` (environment variable, optional): fixed pairings. `A>B>C` means A gives to B and B gives to C; separate several chains with `;`. Names must match `employees.json`. Set it before anyone looks at their match, because it also changes a few other pairings.
 
 ## Deploy on Vercel
 
