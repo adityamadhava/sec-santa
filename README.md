@@ -23,7 +23,7 @@ Pairings and personal codes are calculated from two things: the name list in `em
 3. Redeploy.
 
 - Participants: `https://<your-site>/`
-- Organiser: `https://<your-site>/admin` — enter `SANTA_SECRET` to see every person's code, with a "Copy message" button ready to paste into WhatsApp, and optionally who has whom.
+- Organiser: `https://<your-site>/admin` — enter `SANTA_SECRET` to see every person's code, with a "Copy message" button ready to paste into WhatsApp, and, after entering a second code, who has whom. The second code is derived from `SANTA_SECRET`; print it with `SANTA_SECRET=your-secret node -e "console.log(require('./lib/santa').PAIRS_KEY)"`.
 
 ## Run locally or on your own server
 
