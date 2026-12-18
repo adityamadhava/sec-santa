@@ -1,0 +1,17 @@
+{
+  "title": "Secret Santa 2026",
+  "organisation": "Insource Software",
+  "logo": "/logo.webp",
+  "budget": "₹500 – ₹1,000",
+  "giftReadyBy": "Monday, 21 December",
+  "exchangeBy": "Thursday, 24 December",
+  "rules": [
+    "Everyone gives one gift and everyone receives one gift. Nobody is left out.",
+    "Stay within the budget. A thoughtful gift beats an expensive one.",
+    "Keep your match a secret until the exchange. That is the whole fun.",
+    "Have your gift wrapped and ready by the gift-ready date.",
+    "Label the gift with the receiver's name only. Do not write who it is from.",
+    "Keep it office friendly: nothing offensive, no cash, no gag gifts that could embarrass.",
+    "Your code is personal. Do not share it, and tell the organiser if something looks wrong."
+  ]
+}

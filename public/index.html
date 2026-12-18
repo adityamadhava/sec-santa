@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secret Santa</title>
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Insource Software brand colours, with festive red and gold as accents */
+    --pine: #0a1a33;       /* brand navy */
+    --pine-deep: #060f1f;
+    --primary: #0a5bd3;    /* brand blue */
+    --primary-hover: #0847a6;
+    --cream: #eef4fd;
+    --paper: #ffffff;
+    --ink: #0c1626;
+    --muted: #5a677a;
+    --berry: #c2372f;
+    --berry-dark: #9d2a24;
+    --gold: #e0b354;
+    --line: #dce7fb;
+    --serif: "Bricolage Grotesque", "Segoe UI", Helvetica, Arial, sans-serif;
+    --sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    color: var(--ink);
+    background: radial-gradient(1200px 600px at 50% -10%, #17366b 0%, var(--pine) 50%, var(--pine-deep) 100%) fixed;
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+  #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  main { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding: 56px 20px 72px; }
+
+  .hero { text-align: center; color: var(--cream); margin-bottom: 36px; }
+  .logo { display: inline-block; background: #fff; border-radius: 14px; padding: 12px 20px; margin-bottom: 22px; box-shadow: 0 8px 24px rgba(0, 0, 0, .25); }
+  .logo img { display: block; height: 40px; width: auto; }
+  .eyebrow {
+    font-size: 12px; letter-spacing: .22em; text-transform: uppercase;
+    color: var(--gold); font-weight: 600;
+  }
+  h1 {
+    font-family: var(--serif); font-weight: 600; font-size: clamp(42px, 9vw, 68px);
+    margin: 10px 0 12px; line-height: 1.05; letter-spacing: -.01em; text-wrap: balance;
+  }
+  .lead { margin: 0 auto; max-width: 30em; color: #c9daf7; font-size: 17px; text-wrap: pretty; }
+
+  .card {
+    background: var(--paper); border-radius: 20px; padding: 32px 28px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .28);
+  }
+  .card + .card { margin-top: 24px; }
+  h2 { font-family: var(--serif); font-weight: 600; font-size: 26px; margin: 0 0 6px; text-wrap: balance; }
+  .sub { margin: 0 0 22px; color: var(--muted); }
+  [hidden] { display: none !important; }
+
+  /* sign in */
+  .field { display: block; margin-bottom: 16px; }
+  .field span { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .field input {
+    width: 100%; padding: 13px 14px; font: inherit; font-size: 17px; border: 1.5px solid var(--line);
+    border-radius: 12px; background: #fff; color: var(--ink);
+  }
+  #code { text-transform: uppercase; letter-spacing: .3em; font-weight: 600; font-variant-numeric: tabular-nums; }
+  #code::placeholder { letter-spacing: normal; font-weight: 400; text-transform: none; }
+  input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .go {
+    width: 100%; font: inherit; font-size: 17px; font-weight: 600; padding: 14px; border: 0; border-radius: 12px;
+    background: var(--primary); color: #fff; cursor: pointer; margin-top: 4px;
+  }
+  .go:hover { background: var(--primary-hover); }
+  .go:disabled { opacity: .6; cursor: wait; }
+
+  /* gift picker */
+  .gifts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px 16px; margin: 30px auto 8px; max-width: 460px; }
+  .gift {
+    --c: var(--berry); --r: var(--gold);
+    position: relative; aspect-ratio: 1; border: 0; background: none; padding: 0; cursor: pointer;
+    transition: transform .2s, opacity .35s;
+  }
+  .gift:nth-child(2), .gift:nth-child(6) { --c: var(--primary); --r: #fff; }
+  .gift:nth-child(3), .gift:nth-child(4) { --c: var(--gold); --r: var(--berry); }
+  .gift:hover:not(:disabled) { transform: translateY(-5px) rotate(-2deg); }
+  .gift .box, .gift .lid { position: absolute; left: 10%; right: 10%; background: var(--c); border-radius: 6px; }
+  .gift .box { top: 38%; bottom: 4%; box-shadow: inset 0 -10px 0 rgba(0, 0, 0, .1); }
+  .gift .lid { left: 4%; right: 4%; top: 22%; height: 20%; box-shadow: 0 3px 0 rgba(0, 0, 0, .12); transition: transform .5s cubic-bezier(.3, 1.4, .5, 1); }
+  .gift .box::before, .gift .lid::before {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 16%; transform: translateX(-50%); background: var(--r);
+  }
+  .gift .lid::after {
+    content: ""; position: absolute; left: 50%; bottom: 100%; width: 34%; height: 70%; transform: translateX(-50%);
+    border: 5px solid var(--r); border-bottom: 0; border-radius: 50% 50% 0 0;
+  }
+  .gifts.chosen .gift { pointer-events: none; }
+  .gifts.chosen .gift:not(.open) { opacity: .25; transform: scale(.92); }
+  .gift.open .lid { transform: translateY(-55%) rotate(-14deg); }
+  .gift.open { animation: wiggle .5s; }
+  @keyframes wiggle { 25% { transform: rotate(-5deg); } 60% { transform: rotate(5deg); } }
+
+  /* reveal */
+  .reveal { text-align: center; padding-top: 40px; padding-bottom: 36px; }
+  .reveal .small { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--berry); font-weight: 700; }
+  .match {
+    font-family: var(--serif); font-size: clamp(36px, 8vw, 56px); font-weight: 600; line-height: 1.1;
+    margin: 14px 0 18px; color: var(--pine); text-wrap: balance; animation: pop .6s cubic-bezier(.2, 1.4, .4, 1);
+  }
+  .match.masked { filter: blur(14px); user-select: none; }
+  @keyframes pop { from { opacity: 0; transform: scale(.8) translateY(10px); } }
+  .reveal p { color: var(--muted); max-width: 30em; margin: 0 auto 22px; text-wrap: pretty; }
+
+  .btn {
+    font: inherit; font-weight: 600; padding: 11px 20px; border-radius: 999px; cursor: pointer;
+    border: 1.5px solid var(--line); background: #fff; color: var(--ink);
+  }
+  .btn:hover { border-color: var(--primary); }
+  .link { background: none; border: 0; padding: 0; font: inherit; color: var(--muted); text-decoration: underline; cursor: pointer; }
+  .notice { margin: 18px 0 0; padding: 12px 14px; border-radius: 12px; background: #fbe9e6; color: var(--berry-dark); font-weight: 500; }
+
+  /* rules */
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0 26px; }
+  .fact { background: var(--cream); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .fact dt { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .fact dd { margin: 6px 0 0; font-family: var(--serif); font-size: 20px; font-weight: 600; color: var(--pine); line-height: 1.25; }
+  .rules { margin: 0; padding: 0; list-style: none; counter-reset: r; }
+  .rules li { counter-increment: r; position: relative; padding: 12px 0 12px 44px; border-top: 1px solid var(--line); text-wrap: pretty; }
+  .rules li::before {
+    content: counter(r); position: absolute; left: 0; top: 11px; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--pine); color: var(--cream); font-size: 13px; font-weight: 700; display: grid; place-items: center;
+  }
+  footer { text-align: center; color: #a9c4f5; font-size: 13px; margin-top: 28px; }
+
+  @media (max-width: 560px) {
+    main { padding: 40px 14px 56px; }
+    .card { padding: 26px 20px; }
+    .facts { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+    #snow { display: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<main>
+  <header class="hero">
+    <div class="logo" id="logo" hidden><img id="logo-img" alt=""></div>
+    <div class="eyebrow" id="org">&nbsp;</div>
+    <h1 id="title">Secret Santa</h1>
+    <p class="lead">Enter your name and your personal code, pick a gift box, and discover who you are playing Santa for this year.</p>
+  </header>
+
+  <section class="card" id="view-login" hidden>
+    <h2>First, who are you?</h2>
+    <p class="sub">Type your name and the personal code you received on WhatsApp.</p>
+    <form id="login" autocomplete="off">
+      <label class="field"><span>Your name</span>
+        <input id="name" list="name-list" placeholder="Start typing your name" required autocapitalize="words">
+      </label>
+      <datalist id="name-list"></datalist>
+      <label class="field"><span>Your code</span>
+        <input id="code" placeholder="6-character code" required maxlength="8" autocapitalize="characters" spellcheck="false">
+      </label>
+      <button class="go" id="go">Continue</button>
+      <div class="notice" id="login-error" role="alert" hidden></div>
+    </form>
+  </section>
+
+  <section class="card" id="view-pick" hidden>
+    <h2 id="pick-title"></h2>
+    <p class="sub">Your code checks out. Pick any gift box to reveal your match.</p>
+    <div class="gifts" id="gifts"></div>
+    <div class="notice" id="pick-error" role="alert" hidden></div>
+    <p style="margin:22px 0 0;text-align:center"><button class="link" id="back">Not you? Go back</button></p>
+  </section>
+
+  <section class="card reveal" id="view-reveal" hidden>
+    <div class="small" id="reveal-label"></div>
+    <div class="match" id="match" aria-live="polite"></div>
+    <p>Keep it a secret. You can come back any time with your name and code to see this again.</p>
+    <button class="btn" id="toggle">Hide name</button>
+  </section>
+
+  <section class="card" id="rules-card" hidden>
+    <h2>How it works</h2>
+    <dl class="facts">
+      <div class="fact"><dt>Budget</dt><dd id="f-budget"></dd></div>
+      <div class="fact"><dt>Gift ready by</dt><dd id="f-ready"></dd></div>
+      <div class="fact"><dt>Exchange by</dt><dd id="f-exchange"></dd></div>
+    </dl>
+    <ol class="rules" id="rules"></ol>
+  </section>
+
+  <footer>Made with a little festive cheer.</footer>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const views = ['view-login', 'view-pick', 'view-reveal'];
+const show = (id) => views.forEach((v) => ($(v).hidden = v !== id));
+let me = null; // { name, code } kept in memory only
+
+async function post(path, body) {
+  const res = await fetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  return { status: res.status, body: await res.json() };
+}
+
+function notice(id, msg) {
+  $(id).textContent = msg || '';
+  $(id).hidden = !msg;
+}
+
+const MESSAGES = {
+  401: "That name and code don't match. Check the code in your WhatsApp message and try again.",
+  429: 'Too many wrong attempts for this name. Please wait 10 minutes, or ask the organiser for help.',
+};
+const OFFLINE = 'Could not reach the server. Check your connection and try again.';
+
+$('login').onsubmit = async (e) => {
+  e.preventDefault();
+  notice('login-error');
+  $('go').disabled = true;
+  const creds = { name: $('name').value, code: $('code').value };
+  try {
+    const { status, body } = await post('/api/verify', creds);
+    if (status !== 200) return notice('login-error', MESSAGES[status] || OFFLINE);
+    me = { name: body.name, code: creds.code };
+    if (body.drawn) {
+      // Already drew earlier: go straight to their match.
+      const again = await post('/api/draw', me);
+      if (again.status === 200) return showReveal(again.body.receiver);
+      return notice('login-error', MESSAGES[again.status] || OFFLINE);
+    }
+    openPick();
+  } catch {
+    notice('login-error', OFFLINE);
+  } finally {
+    $('go').disabled = false;
+  }
+};
+
+function openPick() {
+  $('pick-title').textContent = `Hi ${me.name.split(' ')[0]}, pick a gift`;
+  notice('pick-error');
+  const gifts = $('gifts');
+  gifts.className = 'gifts';
+  gifts.replaceChildren();
+  for (let i = 1; i <= 6; i++) {
+    const g = document.createElement('button');
+    g.className = 'gift';
+    g.setAttribute('aria-label', `Gift box ${i}`);
+    g.innerHTML = '<span class="box"></span><span class="lid"></span>';
+    g.onclick = () => pickGift(g);
+    gifts.append(g);
+  }
+  show('view-pick');
+  $('view-pick').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+async function pickGift(el) {
+  $('gifts').classList.add('chosen');
+  el.classList.add('open');
+  notice('pick-error');
+  try {
+    const [{ status, body }] = await Promise.all([post('/api/draw', me), new Promise((r) => setTimeout(r, 900))]);
+    if (status === 200) return showReveal(body.receiver);
+    throw new Error(MESSAGES[status] || OFFLINE);
+  } catch (err) {
+    $('gifts').classList.remove('chosen');
+    el.classList.remove('open');
+    notice('pick-error', MESSAGES[401] === err.message || MESSAGES[429] === err.message ? err.message : OFFLINE);
+  }
+}
+
+function showReveal(receiver) {
+  $('reveal-label').textContent = `${me.name.split(' ')[0]}, you are Secret Santa for`;
+  $('match').textContent = receiver;
+  $('match').classList.remove('masked');
+  $('toggle').textContent = 'Hide name';
+  show('view-reveal');
+}
+
+$('toggle').onclick = () => {
+  const masked = $('match').classList.toggle('masked');
+  $('toggle').textContent = masked ? 'Show name' : 'Hide name';
+};
+$('back').onclick = () => { me = null; $('code').value = ''; show('view-login'); };
+
+async function init() {
+  const res = await fetch('/api/state');
+  const { config, names } = await res.json();
+
+  document.title = config.title;
+  $('title').textContent = config.title;
+  if (config.logo) {
+    $('logo-img').src = config.logo;
+    $('logo-img').alt = config.organisation;
+    $('logo').hidden = false;
+    $('org').textContent = 'Christmas 2026';
+  } else {
+    $('org').textContent = config.organisation;
+  }
+  $('f-budget').textContent = config.budget;
+  $('f-ready').textContent = config.giftReadyBy;
+  $('f-exchange').textContent = config.exchangeBy;
+  for (const r of config.rules) {
+    const li = document.createElement('li');
+    li.textContent = r;
+    $('rules').append(li);
+  }
+  for (const n of names) {
+    const o = document.createElement('option');
+    o.value = n;
+    $('name-list').append(o);
+  }
+  $('rules-card').hidden = false;
+  show('view-login');
+}
+init().catch(() => {
+  show('view-login');
+  notice('login-error', 'Could not load the page. Please refresh.');
+});
+
+// Gentle snowfall
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = $('snow'), ctx = c.getContext('2d');
+  let w, h, flakes = [];
+  const size = () => {
+    w = c.width = innerWidth; h = c.height = innerHeight;
+    flakes = Array.from({ length: Math.min(70, Math.round(w / 18)) }, () => ({
+      x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2 + .6,
+      v: Math.random() * .5 + .25, d: Math.random() * Math.PI * 2,
+    }));
+  };
+  size();
+  addEventListener('resize', size);
+  (function tick() {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = 'rgba(255,255,255,.55)';
+    for (const f of flakes) {
+      f.y += f.v; f.d += .01; f.x += Math.sin(f.d) * .3;
+      if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.3); ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  })();
+})();
+</script>
+</body>
+</html>
